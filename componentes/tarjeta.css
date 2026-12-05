@@ -1,12 +1,11 @@
 .card {
     display: flex;
     flex-direction: column;
-    flex: 1 1 40%;
     padding: 20px;
-    margin: 15px;
 }
 
 .card--destacado {
+    grid-column: span 2;
     border-left: 6px solid var(--color-oferta);
     background-color: var(--color-terceario);
 }

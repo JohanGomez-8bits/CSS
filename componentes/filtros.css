@@ -1,8 +1,8 @@
 .filtros {
+    grid-area: sidebar;
     display: flex;
     flex-direction: column;
     gap: var(--espaciado-grande);
-    width: 20%;
     padding: 20px;
     background-color: var(--color-secundario);
 }

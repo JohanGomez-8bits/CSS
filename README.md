@@ -73,8 +73,8 @@ Todo lo declaré en `:root`, en `styles.css`, después de los `@import`:
 
 - `--espaciado-enlace` (4px 8px): padding de `.filtros__link`.
 - `--espaciado-boton` (6px 14px): padding de `.btn`.
-- `--espaciado-medio` (16px): separación (`gap`) entre los enlaces de `.nav__list` y entre el logo y el menú cuando el header se parte en dos líneas.
-- `--espaciado-grande` (32px): separación (`gap`) entre los bloques del `.filtros`.
+- `--espaciado-medio` (16px): separación (`gap`) entre los enlaces de `.nav__list` y entre el logo y el menú cuando el header se parte en dos líneas; también el `padding` del `.catalogo`.
+- `--espaciado-grande` (32px): separación (`gap`) entre los bloques del `.filtros`, entre las zonas del `.app-layout` y entre las tarjetas de `.catalogo__lista`.
 - `--margen-filtro` (8px 4px): declarada, todavía no la uso en ningún componente.
 - Los `padding` y `margin` de `.card` (`20px` y `15px`) siguen escritos directo en el selector.
 
@@ -134,3 +134,19 @@ Antes, para separar los enlaces tocaba ponerle `margin-left` o `margin-right` a 
 BEM me da una clase para cada parte de la tarjeta (`.card__desc`, `.card__price-wrapper`, `.card__button`), entonces cada una tiene su propio trabajo sin selectores largos. Las Custom Properties mantienen los colores y los espacios iguales en todas las tarjetas. Flexbox hace el resto: `.card` es una columna y `.card__desc` tiene `flex-grow: 1`, así que se estira y empuja el precio y el botón hacia abajo. Las tarjetas están dentro de `.catalogo__lista`, que es una fila que se parte en líneas con `flex-wrap`, y cada fila se estira sola (`align-items: stretch` por defecto), por eso las tarjetas de una misma fila miden igual y los botones quedan alineados abajo aunque una descripción sea más larga que otra. El precio usa `justify-content: space-between` y `align-items: baseline` para que el precio de oferta, más grande, y el precio original tachado queden sobre la misma línea de texto.
 
 Probé también `height: 100%` en `.card`, pero con el contenedor sin una altura definida esa propiedad impedía que la tarjeta se estirara y las tarjetas de una misma fila quedaban de alturas distintas. Sin esa propiedad quedan iguales, por eso no la dejé.
+
+## Hallazgos: Grid CSS Avanzado
+
+### 1. Por qué `grid-template-areas` hace el código más legible
+
+Con `grid-template-areas` el esqueleto de la página se ve dibujado en el mismo CSS, casi como un croquis.
+
+Con solo leer eso entiendo que arriba va el header ocupando todo el ancho, en medio van el menú lateral y el contenido, y abajo el footer. Con Flexbox tenía que mirar el HTML, el `.main-wrapper`, los `width` y los `flex: 1` para imaginarme cómo quedaba. Además, cada componente solo dice en qué zona va con `grid-area` (`header`, `sidebar`, `contenido`, `footer`), y si quiero cambiar el orden toco el dibujo y no el HTML. Por eso también quité el `.main-wrapper`: el `aside` y el `main` tenían que ser hijos directos de `.app-layout` para poder ponerlos en su zona.
+
+### 2. Qué pasa con `auto-fit` y `minmax()` en la galería
+
+Con `repeat(auto-fit, minmax(280px, 1fr))` le digo al navegador que cree tantas columnas como quepan, cada una de mínimo 280px. Él hace la cuenta con el ancho que tenga el contenedor. Si caben 3 columnas de 280px y sobra espacio, ese espacio se reparte por igual gracias al `1fr`, y las columnas crecen un poco. Si achico la ventana y ya no caben 3, pasa a 2 columnas, y si no caben 2, a 1. Todo eso sin escribir ni un media query. El `auto-fit` además estira las columnas cuando hay pocas tarjetas, para que no queden huecos vacíos al final.
+
+### 3. Regla de oro para decidir entre Grid y Flexbox
+
+Lo que entendí es que Flexbox sirve para una sola dimensión (una fila o una columna) y Grid para las dos al mismo tiempo. La regla que uso es: si primero pienso en la estructura y después en el contenido (header, menú, catálogo, footer, mosaico de tarjetas), uso Grid. Si primero pienso en el contenido y dejo que él decida cuánto espacio ocupa (logo y menú en una línea, el botón al fondo de la tarjeta), uso Flexbox. Por eso en este proyecto `.app-layout` y `.catalogo__lista` son Grid, pero `.header`, `.nav__list`, `.filtros`, `.card` y `.footer` siguen con Flexbox por dentro.

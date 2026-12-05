@@ -1,10 +1,11 @@
 .catalogo {
-    flex: 1;
-    margin-bottom: 20px;
+    grid-area: contenido;
+    padding: var(--espaciado-medio);
     background-color: var(--color-primario);
 }
 
 .catalogo__lista {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: var(--espaciado-grande);
 }
